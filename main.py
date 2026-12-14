@@ -101,12 +101,18 @@ def mis_bbmc(adj, n, relabel):
                 best += 1
                 m &= ~(BIT[v] | adj[v])
 
+    adj_l = adj
+    cadj_l = cadj
+    bit = BIT
+
     def expand(depth, P):
         nonlocal best
         # Greedy clique cover of P in adj = colouring of complement:
         # colours[i] bounds any independent set inside verts[:i+1].
         verts = []
         colors = []
+        vappend = verts.append
+        cappend = colors.append
         color = 0
         PP = P
         while PP:
@@ -115,21 +121,21 @@ def mis_bbmc(adj, n, relabel):
             while Q:
                 b = Q & -Q
                 v = b.bit_length() - 1
-                verts.append(v)
-                colors.append(color)
+                vappend(v)
+                cappend(color)
                 PP &= ~b
-                Q &= adj[v]
+                Q &= adj_l[v]
                 Q &= PP
         for i in range(len(verts) - 1, -1, -1):
             if depth + colors[i] <= best:
                 return
             v = verts[i]
-            newP = P & cadj[v]
+            newP = P & cadj_l[v]
             if newP:
                 expand(depth + 1, newP)
             elif depth + 1 > best:
                 best = depth + 1
-            P &= ~BIT[v]
+            P &= ~bit[v]
 
     expand(0, full)
     return best
